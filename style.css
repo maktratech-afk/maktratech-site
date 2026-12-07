@@ -11,6 +11,8 @@ a{color:inherit}button{font:inherit;color:inherit}
 .hd{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
 .top{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1040px;margin:0 auto;padding:12px 20px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:20px;letter-spacing:-.01em}
+.bn{display:flex;flex-direction:column;line-height:1.05;white-space:nowrap}
+.bn small{font:700 10px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-top:4px}
 .logo{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#0B00E4,#2EA8FF);color:#fff;font:800 14px var(--ui)}
 .nav{display:flex;gap:4px;flex-wrap:wrap}
 .nav a{font:600 14px var(--ui);text-decoration:none;padding:8px 14px;border-radius:8px}
