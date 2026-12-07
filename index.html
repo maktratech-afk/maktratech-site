@@ -7,86 +7,105 @@
 <meta name="description" content="Maktra Tech (maktratech.com): structured learning paths and notes on Microsoft Fabric and Power BI for data engineers and analytics engineers.">
 <link rel="canonical" href="https://maktratech.com/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Maktra Tech"><meta property="og:title" content="Maktra Tech | Learn Microsoft Fabric and Power BI"><meta property="og:description" content="Structured learning paths for data engineers and analytics engineers."><meta property="og:url" content="https://maktratech.com/">
+<meta name="theme-color" content="#0B00E4">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Maktra Tech","alternateName":["maktratech","Maktra Tech Learning"],"url":"https://maktratech.com/"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&amp;family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
 <style>
-:root{--bg:#F3F6F4;--surface:#FFFFFF;--ink:#0E1F1C;--muted:#566763;--line:#D3DDD9;--accent:#0A7C6E;--accent-ink:#FFFFFF;--warm:#C9461F;--display:"Bricolage Grotesque",system-ui,sans-serif;--body:"Newsreader",Georgia,serif;--mono:"JetBrains Mono",ui-monospace,monospace;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#0B1513;--surface:#122220;--ink:#E6EFEC;--muted:#95A8A3;--line:#243832;--accent:#3FD0B6;--accent-ink:#06201B;--warm:#FF8A63;color-scheme:dark}}
+:root{--bg:#F6F7FB;--surface:#FFFFFF;--ink:#0F172A;--muted:#5B6478;--line:#E3E6EF;--accent:#0B00E4;--accent-ink:#FFFFFF;--ui:"Inter",ui-sans-serif,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;--sh:0 1px 2px rgba(15,23,42,.05),0 8px 24px rgba(15,23,42,.06);color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0A0F1F;--surface:#121A30;--ink:#E8ECF8;--muted:#9AA5C2;--line:#222C4A;--accent:#8A96FF;--accent-ink:#0A0F1F;--sh:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);color-scheme:dark}}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.6 var(--body)}
-h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.1;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.65 var(--ui)}
+h1,h2,h3{font-family:var(--ui);text-wrap:balance;line-height:1.15;margin:0}
 a{color:inherit}button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1040px;margin:0 auto;padding:18px 20px;position:relative;z-index:2}
-.brand{display:flex;align-items:baseline;gap:10px;text-decoration:none;font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:-.01em}
+.bar{background:#0B00E4;color:#fff;display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap;padding:10px 16px;font:600 15px var(--ui);text-align:center}
+.hd{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1040px;margin:0 auto;padding:12px 20px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:20px;letter-spacing:-.01em}
 .brand small{font:500 12px var(--mono);color:var(--muted)}
+.logo{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#0B00E4,#2EA8FF);color:#fff;font:800 14px var(--ui)}
 .nav{display:flex;gap:4px;flex-wrap:wrap}
-.nav a{font:600 14px var(--display);text-decoration:none;padding:8px 14px;border-radius:999px;border:1px solid transparent}
-.nav a:hover,.nav a.on{background:var(--surface);border-color:var(--line)}
-.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
-.weave{position:absolute;inset:0;pointer-events:none}
-.weave i{position:absolute;inset:0;display:block}
-.weave .warp{background:repeating-linear-gradient(90deg,var(--accent) 0 3px,transparent 3px 16px);-webkit-mask:conic-gradient(#000 25%,transparent 0 50%,#000 0 75%,transparent 0) 0 0/32px 32px;mask:conic-gradient(#000 25%,transparent 0 50%,#000 0 75%,transparent 0) 0 0/32px 32px;opacity:.5}
-.weave .weft{background:repeating-linear-gradient(0deg,var(--ink) 0 3px,transparent 3px 16px);-webkit-mask:conic-gradient(transparent 25%,#000 0 50%,transparent 0 75%,#000 0) 0 0/32px 32px;mask:conic-gradient(transparent 25%,#000 0 50%,transparent 0 75%,#000 0) 0 0/32px 32px;opacity:.16}
-.weave::after{content:"";position:absolute;inset:0;background:linear-gradient(to right,var(--bg) 8%,transparent 70%),linear-gradient(to top,var(--bg),transparent 40%)}
-.hero-in{position:relative;max-width:1040px;margin:0 auto;padding:48px 20px 60px}
-.hero h1{font-size:clamp(38px,7vw,76px);font-weight:800;letter-spacing:-.035em;max-width:13ch}
-.hero p.sub{max-width:48ch;margin:20px 0 0;font-size:20px;color:var(--muted)}
+.nav a{font:600 14px var(--ui);text-decoration:none;padding:8px 14px;border-radius:8px}
+.nav a:hover,.nav a.on{background:var(--bg);color:var(--accent)}
+.hero{background:linear-gradient(135deg,#0B00E4 0%,#1A3FCC 100%);color:#fff}
+.hero-in{max-width:1040px;margin:0 auto;padding:64px 20px 72px}
+.kick2{font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#BFD0FF}
+.hero h1{font-size:clamp(36px,6.5vw,68px);font-weight:800;letter-spacing:-.035em;max-width:14ch;margin-top:12px}
+.hero h1 .sc{font-family:"Caveat",cursive;font-weight:600;color:#BFD0FF;font-size:1.15em;letter-spacing:0}
+.hero p.sub{max-width:52ch;margin:20px 0 0;font-size:20px;color:rgba(255,255,255,.85)}
 .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
-.btn{font:700 15px var(--display);text-decoration:none;padding:12px 20px;border-radius:999px;border:1px solid var(--line);background:var(--surface);cursor:pointer;display:inline-block}
+.btn{font:700 15px var(--ui);text-decoration:none;padding:12px 20px;border-radius:8px;border:1px solid var(--line);background:var(--surface);cursor:pointer;display:inline-block}
 .btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.w{background:#fff;border-color:#fff;color:#0F172A}
+.btn.g{background:transparent;border-color:rgba(255,255,255,.55);color:#fff}
 .btn:hover{border-color:var(--accent)}
-.sect{padding:44px 0 8px}
-.sect h2{font-size:15px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
+.sect{padding:48px 0 8px}
+.sect h2{font-size:30px;font-weight:800;letter-spacing:-.02em;margin-bottom:6px}
+.sect .sub2{color:var(--muted);margin:0 0 24px;max-width:56ch}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:-34px;position:relative}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px;box-shadow:var(--sh)}
+.stat b{display:block;font:800 34px var(--ui);color:var(--accent);line-height:1.1}
+.stat span{color:var(--muted);font:500 14px var(--ui)}
 .tracks{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
-.tcard{display:flex;flex-direction:column;gap:12px;padding:28px;border:1px solid var(--line);border-radius:16px;background:var(--surface);text-decoration:none}
+.tcard{display:flex;flex-direction:column;gap:12px;padding:28px;border:1px solid var(--line);border-radius:14px;background:var(--surface);text-decoration:none;box-shadow:var(--sh)}
 .tcard:hover{border-color:var(--accent)}
-.tcard h3{font-size:30px;letter-spacing:-.02em}
+.tcard h3{font-size:26px;letter-spacing:-.02em}
 .tcard p{margin:0;color:var(--muted)}
-.tcard .go{font:700 14px var(--display);color:var(--accent);margin-top:auto}
+.tcard .go{font:700 14px var(--ui);color:var(--accent);margin-top:auto}
+.ico{width:46px;height:46px;color:var(--accent)}
 .kick{font:500 12px var(--mono);color:var(--accent);letter-spacing:.04em;text-transform:uppercase}
-.chip{font:500 12px var(--mono);padding:4px 11px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);display:inline-block}
+.chip{font:500 12px var(--mono);padding:4px 11px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--muted);display:inline-block}
 .chip.c{border-color:var(--accent);color:var(--accent)}
-.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
-.how div{padding:20px 0;border-top:2px solid var(--ink)}
-.how h3{font-size:20px;margin-bottom:6px}.how p{margin:0;color:var(--muted);font-size:17px}
-.list{display:flex;flex-direction:column}
-.row{display:block;text-decoration:none;padding:20px 0;border-top:1px solid var(--line)}
-.row:hover h3{color:var(--accent)}
-.row h3{font-size:24px;margin:6px 0 4px}.row p{margin:0;color:var(--muted)}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.how div{padding:24px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh)}
+.how i{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font:800 15px var(--ui);font-style:normal;margin-bottom:12px}
+.how h3{font-size:19px;margin-bottom:6px}.how p{margin:0;color:var(--muted);font-size:16px}
+.list{display:flex;flex-direction:column;gap:12px}
+.row{display:block;text-decoration:none;padding:20px 22px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.row:hover{border-color:var(--accent)}
+.row h3{font-size:21px;margin:6px 0 4px}.row p{margin:0;color:var(--muted);font-size:16px}
 .meta{font:500 12px var(--mono);color:var(--muted)}
+.cta2{background:#0F172A;color:#fff;border-radius:16px;padding:34px;display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;margin:52px 0 56px}
+.cta2 h2{font-size:26px;letter-spacing:-.02em}.cta2 p{margin:6px 0 0;color:#B8C2DD}
+.tband{background:linear-gradient(135deg,#0B00E4 0%,#1A3FCC 100%);color:#fff}
+.tband .in{max-width:1040px;margin:0 auto;padding:36px 20px 44px}
+.tband h1{font-size:clamp(34px,6vw,54px);letter-spacing:-.03em;font-weight:800}
+.tband .lead{color:rgba(255,255,255,.88);font-size:19px;max-width:54ch;margin:12px 0}
+.tband .meta,.tband .crumb,.tband .crumb a{color:rgba(255,255,255,.8)}
 .pg{padding:36px 20px 72px}
 .crumb{font:500 13px var(--mono);color:var(--muted);margin:0 0 14px}.crumb a{text-decoration:none}.crumb a:hover{color:var(--accent)}
-.pg h1{font-size:clamp(34px,6vw,56px);letter-spacing:-.03em}
-.lead{font-size:20px;color:var(--muted);max-width:52ch;margin:14px 0}
-.sec{display:grid;grid-template-columns:48px 1fr;gap:16px;padding:26px 0;border-top:1px solid var(--line)}
-.num{font:800 28px var(--display);color:var(--accent)}
-.sec h2{font-size:26px;letter-spacing:-.01em}
-.sec .d{margin:6px 0 10px;color:var(--muted)}
+.pg h1{font-size:clamp(32px,5.5vw,48px);letter-spacing:-.03em;font-weight:800}
+.lead{font-size:19px;color:var(--muted);max-width:54ch;margin:14px 0}
+.secs{padding:28px 0 72px}
+.sec{display:grid;grid-template-columns:48px 1fr;gap:16px;padding:24px;margin:0 0 16px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh)}
+.num{width:44px;height:44px;border-radius:12px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font:800 20px var(--ui)}
+.sec h2{font-size:22px;letter-spacing:-.01em;margin-bottom:4px}
+.sec .d{margin:0 0 12px;color:var(--muted);font-size:16px}
 .ls{margin:14px 0 0;padding:0;list-style:none}
-.ls li{padding:9px 0;border-top:1px dashed var(--line);display:flex;justify-content:space-between;gap:12px;font-size:17px}
-.ls a{text-decoration:none;font-weight:500}.ls a:hover{color:var(--accent)}
+.ls li{padding:10px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;font-size:16px}
+.ls a{text-decoration:none;font-weight:600}.ls a:hover{color:var(--accent)}
 .ls .soon{color:var(--muted)}.ls em{font:500 11px var(--mono);font-style:normal;border:1px solid var(--line);border-radius:999px;padding:2px 9px;white-space:nowrap}
 .ck{color:var(--accent);margin-right:8px;font-weight:800}
-.art{max-width:680px;margin:0 auto;padding:36px 20px 72px}
-.art h1{font-size:clamp(32px,5.5vw,50px);letter-spacing:-.03em;margin:10px 0 12px}
-.art h2{font-size:28px;margin:36px 0 10px}.art h3{font-size:21px;margin:26px 0 8px}
-.art p,.art li{font-size:19px}.art ul{padding-left:22px}
+.art{max-width:700px;margin:0 auto;padding:36px 20px 72px}
+.art h1{font-size:clamp(30px,5vw,44px);letter-spacing:-.03em;margin:12px 0 14px;font-weight:800}
+.art h2{font-size:26px;margin:36px 0 10px}.art h3{font-size:20px;margin:26px 0 8px}
+.art p,.art li{font-size:18px}.art ul{padding-left:22px}
 .art code{font:500 .85em var(--mono);background:var(--surface);border:1px solid var(--line);padding:1px 6px;border-radius:5px}
 .art pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto}.art pre code{border:0;padding:0;background:none}
 .art a{color:var(--accent)}
 .done{margin-top:34px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding-top:22px;border-top:1px solid var(--line)}
-.foot{border-top:1px solid var(--line);padding:26px 20px;text-align:center;font:500 13px var(--mono);color:var(--muted)}
+.foot{border-top:1px solid var(--line);background:var(--surface);padding:26px 20px;text-align:center;font:500 13px var(--mono);color:var(--muted)}
 </style>
 </head>
 <body>
-<header class="top">
-<a class="brand" href="#/">Maktra Tech <small>maktratech.com</small></a>
+<div class="bar"><span>Two learning paths: Microsoft Fabric and Power BI</span><a class="btn w" href="#/fabric" style="padding:7px 14px">Start learning</a></div>
+<header class="hd"><div class="top">
+<a class="brand" href="#/"><span class="logo">MT</span>Maktra Tech</a>
 <nav class="nav" aria-label="Main"><a href="#/fabric" data-r="fabric">Fabric</a><a href="#/powerbi" data-r="powerbi">Power BI</a><a href="#/notes" data-r="notes">Notes</a><a href="#/about" data-r="about">About</a></nav>
-</header>
+</div></header>
 <main id="app">
 <section class="wrap pg"><h1>Learn Microsoft Fabric and Power BI</h1><p class="lead">Structured learning paths and notes for data engineers and analytics engineers, from Maktra Tech.</p><p><a href="#/fabric">Microsoft Fabric learning path</a> | <a href="#/powerbi">Power BI learning path</a> | <a href="#/notes">Notes</a></p></section>
 </main>
@@ -98,6 +117,8 @@ var app=document.getElementById('app'),P=[],byId={},DONE={};
 try{DONE=JSON.parse(localStorage.getItem('mt-done')||'{}')}catch(e){}
 function save(){try{localStorage.setItem('mt-done',JSON.stringify(DONE))}catch(e){}}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+var SV='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+var IC={fabric:SV+'<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 16l9 5 9-5"/></svg>',powerbi:SV+'<path d="M5 20V11"/><path d="M11 20V4"/><path d="M17 20v-6"/><path d="M3 20h18"/></svg>'};
 var T=[
 {id:'fabric',name:'Microsoft Fabric',kick:'Learning path 1',certs:'Relevant to DP-700 and DP-600',blurb:'From OneLake and capacity basics to pipelines, Spark, warehouses and real-time analytics. Built for working data engineers.',s:[
 {t:'Foundations',lv:'Beginner',d:'What Fabric is, how OneLake works and what it costs to run.',l:[['What Microsoft Fabric is','what-is-microsoft-fabric'],['OneLake: one copy of your data','onelake-one-copy-of-your-data'],['Capacity, SKUs and cost','capacity-and-cost'],['Workspaces, items and licensing']]},
@@ -133,17 +154,19 @@ var MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
 function fd(d){var a=String(d).split('-');return a.length==3?(+a[2])+' '+MO[a[1]-1]+' '+a[0]:d}
 function ready(x){return x[1]&&byId[x[1]]}
 function counts(tr){var tot=0,rd=0,dn=0;tr.s.forEach(function(s){s.l.forEach(function(x){tot++;if(ready(x)){rd++;if(DONE[x[1]])dn++}})});return{tot:tot,rd:rd,dn:dn}}
-function home(){var h='<section class="hero"><div class="weave" aria-hidden="true"><i class="warp"></i><i class="weft"></i></div><div class="hero-in"><h1>Learn Microsoft Fabric and Power BI</h1><p class="sub">Structured learning paths for data engineers and analytics engineers. Start at the foundations and work through to production.</p><div class="cta"><a class="btn pri" href="#/fabric">Start with Fabric</a><a class="btn" href="#/powerbi">Start with Power BI</a></div></div></section>';
-h+='<div class="wrap"><div class="sect"><h2>Learning paths</h2><div class="tracks">';
-T.forEach(function(tr){var c=counts(tr);h+='<a class="tcard" href="#/'+tr.id+'"><span class="kick">'+esc(tr.kick)+'</span><h3>'+esc(tr.name)+'</h3><p>'+esc(tr.blurb)+'</p><p><span class="chip">'+tr.s.length+' sections</span> <span class="chip">'+c.tot+' lessons planned</span> <span class="chip c">'+esc(tr.certs)+'</span></p><span class="go">Open the path &rarr;</span></a>'});
-h+='</div></div><div class="sect"><h2>How it works</h2><div class="how"><div><h3>Ordered sections</h3><p>Each path runs from beginner to advanced, so you always know what to learn next.</p></div><div><h3>Built for the job</h3><p>Lessons come from real data engineering and analytics engineering work, not just feature tours.</p></div><div><h3>Track your progress</h3><p>Mark lessons complete as you go. Progress is saved in your browser.</p></div></div></div>';
+function home(){var secs=0,tot=0,rd=0;T.forEach(function(tr){var c=counts(tr);secs+=tr.s.length;tot+=c.tot;rd+=c.rd});
+var h='<section class="hero"><div class="hero-in"><span class="kick2">Microsoft Fabric &middot; Power BI</span><h1>Learn Microsoft Fabric and <span class="sc">Power BI</span></h1><p class="sub">Structured learning paths for data engineers and analytics engineers. Start at the foundations and work through to production.</p><div class="cta"><a class="btn w" href="#/fabric">Start with Fabric</a><a class="btn g" href="#/powerbi">Start with Power BI</a></div></div></section>';
+h+='<div class="wrap"><div class="stats"><div class="stat"><b>2</b><span>Learning paths</span></div><div class="stat"><b>'+secs+'</b><span>Sections</span></div><div class="stat"><b>'+tot+'</b><span>Lessons planned</span></div><div class="stat"><b>'+rd+'</b><span>Lessons published</span></div></div>';
+h+='<div class="sect"><h2>Learning paths</h2><p class="sub2">Pick a path and work through the sections in order, or jump to the section you need.</p><div class="tracks">';
+T.forEach(function(tr){var c=counts(tr);h+='<a class="tcard" href="#/'+tr.id+'">'+IC[tr.id]+'<span class="kick">'+esc(tr.kick)+'</span><h3>'+esc(tr.name)+'</h3><p>'+esc(tr.blurb)+'</p><p><span class="chip">'+tr.s.length+' sections</span> <span class="chip">'+c.tot+' lessons</span> <span class="chip c">'+esc(tr.certs)+'</span></p><span class="go">Open the path &rarr;</span></a>'});
+h+='</div></div><div class="sect"><h2>How it works</h2><p class="sub2">Simple on purpose.</p><div class="how"><div><i>1</i><h3>Pick a path</h3><p>Choose Microsoft Fabric or Power BI. Each path runs from beginner to advanced.</p></div><div><i>2</i><h3>Work through the sections</h3><p>Lessons come from real data engineering and analytics engineering work, not just feature tours.</p></div><div><i>3</i><h3>Track your progress</h3><p>Mark lessons complete as you go. Progress is saved in your browser.</p></div></div></div>';
 var lat=P.slice().sort(function(a,b){return a.date<b.date?1:-1}).slice(0,4);
-if(lat.length){h+='<div class="sect"><h2>Latest lessons and notes</h2><div class="list">';lat.forEach(function(p){h+='<a class="row" href="#/post/'+p.id+'"><span class="meta">'+esc(p.tag)+' &middot; '+fd(p.date)+'</span><h3>'+esc(p.title)+'</h3><p>'+esc(p.summary)+'</p></a>'});h+='</div></div>'}
-return h+'<div style="height:56px"></div></div>'}
-function track(tr){var c=counts(tr);var h='<section class="wrap pg"><p class="crumb"><a href="#/">Home</a> / '+esc(tr.name)+'</p><h1>'+esc(tr.name)+'</h1><p class="lead">'+esc(tr.blurb)+'</p><p class="meta">'+tr.s.length+' sections &middot; '+c.rd+' of '+c.tot+' lessons published'+(c.dn?' &middot; '+c.dn+' completed':'')+' &middot; '+esc(tr.certs)+'</p>';
+if(lat.length){h+='<div class="sect"><h2>Latest lessons and notes</h2><p class="sub2">Newly published.</p><div class="list">';lat.forEach(function(p){h+='<a class="row" href="#/post/'+p.id+'"><span class="meta">'+esc(p.tag)+' &middot; '+fd(p.date)+'</span><h3>'+esc(p.title)+'</h3><p>'+esc(p.summary)+'</p></a>'});h+='</div></div>'}
+return h+'<div class="cta2"><div><h2>Ready to start learning?</h2><p>Choose a path and begin with the foundations.</p></div><div class="cta"><a class="btn w" href="#/fabric">Microsoft Fabric</a><a class="btn g" href="#/powerbi">Power BI</a></div></div></div>'}
+function track(tr){var c=counts(tr);var h='<section class="tband"><div class="in"><p class="crumb"><a href="#/">Home</a> / '+esc(tr.name)+'</p><h1>'+esc(tr.name)+'</h1><p class="lead">'+esc(tr.blurb)+'</p><p class="meta">'+tr.s.length+' sections &middot; '+c.rd+' of '+c.tot+' lessons published'+(c.dn?' &middot; '+c.dn+' completed':'')+' &middot; '+esc(tr.certs)+'</p></div></section><div class="wrap secs">';
 tr.s.forEach(function(s,i){h+='<article class="sec"><div class="num">'+(i+1)+'</div><div><h2>'+esc(s.t)+'</h2><p class="d">'+esc(s.d)+'</p><span class="chip">'+esc(s.lv)+'</span> '+(s.c?'<span class="chip c">'+esc(s.c)+'</span>':'')+'<ol class="ls">';
 s.l.forEach(function(x){h+=ready(x)?'<li><a href="#/post/'+x[1]+'">'+(DONE[x[1]]?'<span class="ck">&#10003;</span>':'')+esc(x[0])+'</a></li>':'<li class="soon"><span>'+esc(x[0])+'</span><em>Coming soon</em></li>'});
-h+='</ol></div></article>'});return h+'</section>'}
+h+='</ol></div></article>'});return h+'</div>'}
 function find(id){var r=null;T.forEach(function(tr){tr.s.forEach(function(s,si){s.l.forEach(function(x,li){if(!r&&x[1]===id)r={tr:tr,s:s,si:si,li:li}})})});return r}
 function nextOf(f){var q=[];f.tr.s.forEach(function(s){s.l.forEach(function(x){if(ready(x))q.push(x)})});for(var i=0;i<q.length;i++){if(q[i][1]===f.s.l[f.li][1])return q[i+1]||null}return null}
 function post(id){var p=byId[id];if(!p)return '<section class="wrap pg"><h1>Not found</h1><p><a href="#/">Back to home</a></p></section>';var f=find(id);
