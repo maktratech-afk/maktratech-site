@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Engineering Notes</title>
+<meta name="description" content="Practical write-ups on Microsoft Fabric, Databricks, Snowflake, BigQuery and the tools around them: pipelines, table formats, orchestration and cost.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a woven-cloth hero over a plain editorial reading column. Teal thread is the only loud colour. */
+:root{--bg:#F3F6F4;--surface:#FFFFFF;--ink:#0E1F1C;--muted:#566763;--line:#D3DDD9;--accent:#0A7C6E;--accent-ink:#FFFFFF;--warm:#C9461F;--display:"Bricolage Grotesque",system-ui,sans-serif;--body:"Newsreader",Georgia,serif;--mono:"JetBrains Mono",ui-monospace,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1513;--surface:#122220;--ink:#E6EFEC;--muted:#95A8A3;--line:#243832;--accent:#3FD0B6;--accent-ink:#06201B;--warm:#FF8A63;color-scheme:dark}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.6 var(--body)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.1;margin:0}
+a{color:inherit}button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1040px;margin:0 auto;padding:18px 20px;position:relative;z-index:2}
+.brand{display:flex;align-items:baseline;gap:10px;text-decoration:none;font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:-.01em}
+.brand small{font:500 12px var(--mono);color:var(--muted);letter-spacing:.02em}
+.nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.nav a{font:600 14px var(--display);text-decoration:none;padding:8px 14px;border-radius:999px;border:1px solid transparent}
+.nav a:hover{background:var(--surface)}
+</style>
+<header class="top">
+  <a class="brand" href="#posts">Data Engineering Notes <small>by Maktra Tech</small></a>
+  <nav class="nav" aria-label="Main">
+    <a href="#posts">Posts</a>
+    <a href="#about">About</a>
+  </nav>
+</header>
+
+<style>
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.weave{position:absolute;inset:0;pointer-events:none}
+.weave i{position:absolute;inset:0;display:block}
+.weave .warp{background:repeating-linear-gradient(90deg,var(--accent) 0 3px,transparent 3px 16px);-webkit-mask:conic-gradient(#000 25%,transparent 0 50%,#000 0 75%,transparent 0) 0 0/32px 32px;mask:conic-gradient(#000 25%,transparent 0 50%,#000 0 75%,transparent 0) 0 0/32px 32px;opacity:.5}
+.weave .weft{background:repeating-linear-gradient(0deg,var(--ink) 0 3px,transparent 3px 16px);-webkit-mask:conic-gradient(transparent 25%,#000 0 50%,transparent 0 75%,#000 0) 0 0/32px 32px;mask:conic-gradient(transparent 25%,#000 0 50%,transparent 0 75%,#000 0) 0 0/32px 32px;opacity:.16}
+.weave::after{content:"";position:absolute;inset:0;background:linear-gradient(to right,var(--bg) 8%,transparent 70%),linear-gradient(to top,var(--bg),transparent 40%)}
+.hero-in{position:relative;max-width:1040px;margin:0 auto;padding:56px 20px 64px}
+.hero h1{font-size:clamp(40px,8vw,84px);font-weight:800;letter-spacing:-.035em;max-width:11ch}
+.hero p{max-width:46ch;margin:20px 0 0;font-size:20px;color:var(--muted)}
+.hero .tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
+.chip{font:500 12px var(--mono);padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);cursor:pointer}.chip:hover{border-color:var(--accent);color:var(--ink)}.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+</style>
+<main id="app"></main>
+
+<style>
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.feed{padding:36px 0 72px;display:flex;flex-direction:column}
+.feed-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px}
+.feed-head h2{font-size:15px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.row{display:grid;grid-template-columns:150px 1fr;gap:8px 28px;padding:26px 0;border-top:1px solid var(--line);text-decoration:none}
+.row .when{font:400 13px/1.8 var(--mono);color:var(--muted)}
+.row h3{font-size:clamp(22px,3vw,30px);font-weight:700;letter-spacing:-.02em;transition:color .15s}
+.row:hover h3{color:var(--accent)}
+.row p{margin:8px 0 0;color:var(--muted);max-width:62ch}
+.meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;font:400 13px var(--mono);color:var(--muted)}
+.tag{font:500 12px var(--mono);padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.empty{padding:48px 0;border-top:1px solid var(--line);color:var(--muted)}
+@media (max-width:640px){.row{grid-template-columns:1fr}}
+</style>
+<style>
+.article{max-width:720px;margin:0 auto;padding:28px 20px 80px}
+.back{font:600 14px var(--display);color:var(--muted);text-decoration:none}
+.back:hover{color:var(--accent)}
+.article h1{font-size:clamp(34px,6vw,56px);font-weight:800;letter-spacing:-.03em;margin:22px 0 14px}
+.article .lede{font-size:21px;color:var(--muted);margin:0 0 6px}
+.prose{margin-top:34px;padding-top:30px;border-top:1px solid var(--line);font-size:19px;line-height:1.7}
+.prose h2{font-size:30px;font-weight:700;letter-spacing:-.02em;margin:2em 0 .5em}
+.prose h3{font-size:22px;font-weight:700;margin:1.7em 0 .4em}
+.prose p{margin:0 0 1.1em}
+.prose ul,.prose ol{margin:0 0 1.2em;padding-left:1.3em}.prose li{margin:.3em 0}
+.prose a{color:var(--accent);text-underline-offset:3px}
+.prose code{font:400 .84em var(--mono);background:color-mix(in srgb,var(--accent) 12%,transparent);padding:.1em .38em;border-radius:5px}
+.prose pre{margin:0 0 1.3em;padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow-x:auto;font:400 14px/1.6 var(--mono)}
+.prose pre code{background:none;padding:0;font-size:inherit}
+.prose blockquote{margin:1.4em 0;padding:2px 0 2px 20px;border-left:3px solid var(--accent);font-style:italic;color:var(--muted)}
+.tablewrap{overflow-x:auto;margin:0 0 1.3em;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.prose table{border-collapse:collapse;width:100%;font-size:16px;line-height:1.45}
+.prose th,.prose td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+.prose th{font:700 13px var(--display);letter-spacing:.03em;text-transform:uppercase;color:var(--muted)}
+.prose tr:last-child td{border-bottom:0}
+.about{max-width:720px;margin:0 auto;padding:40px 20px 80px}
+.about h1{font-size:clamp(34px,6vw,52px);font-weight:800;letter-spacing:-.03em;margin-bottom:18px}
+footer.foot{border-top:1px solid var(--line);padding:26px 20px 40px;text-align:center;font:400 13px var(--mono);color:var(--muted)}
+</style>
+<footer class="foot">maktratech.com &middot; Notes on data engineering platforms</footer>
+
+<script type="application/json" id="posts-data">{"posts":[{"id":"delta-iceberg-hudi","title":"Delta, Iceberg or Hudi: choosing an open table format","tag":"Table formats","date":"2026-12-05","summary":"All three put transactions on top of Parquet files. What differs is where each came from and which platforms treat it as a first-class citizen.","body":"A plain folder of Parquet files has no transactions, no safe concurrent writes and no easy way to change a column. Open table formats fix that by adding a metadata layer on top of the files, and they are now the common ground between data engineering platforms.\n\n## What all three give you\n\n- ACID transactions on object storage\n- schema evolution without rewriting everything\n- time travel, so you can query a table as it was earlier\n- efficient updates and deletes, not just appends\n\n## Where they came from\n\n| Format | Origin | Often found in |\n| --- | --- | --- |\n| Delta Lake | Databricks | Databricks, Microsoft Fabric |\n| Apache Iceberg | Netflix, now an Apache project | Snowflake, BigQuery, AWS, Databricks |\n| Apache Hudi | Uber, now an Apache project | Streaming and upsert-heavy lakes |\n\nSupport changes quickly. Snowflake, BigQuery and Databricks can each read or manage Iceberg tables to different degrees, so check the current documentation for the exact features you need before you commit.\n\n## How to choose\n\n1. **Start with your main platform.** If you live in Fabric or Databricks, Delta is the path of least friction. If you span several engines, Iceberg is the format most of them are converging on.\n2. **Think about writers, not readers.** Reading is easy to share. Writing from two engines at once is where formats and catalogs differ most.\n3. **Do not migrate for fashion.** Converting formats costs real time. Do it when a concrete requirement forces it.\n\n> The format matters less than having one, and using it consistently."},
+{"id":"where-to-orchestrate","title":"Where should your pipelines be orchestrated?","tag":"Orchestration","date":"2026-12-02","summary":"Airflow, Dagster, Data Factory, Databricks Workflows and Snowflake tasks all schedule work. Pick by who maintains it, then keep the logic out of it.","body":"Every platform ships a way to run things on a schedule, and there are strong standalone options too. The choice is easier if you sort them by who will maintain the result.\n\n## The main options\n\n| Tool | Style | Suits |\n| --- | --- | --- |\n| Apache Airflow | Python-defined DAGs | Engineering teams that want code review and flexibility |\n| Dagster | Asset-centric Python | Teams that think in tables and datasets, not tasks |\n| Data Factory and Fabric pipelines | Low-code, visual | Mixed teams and Microsoft-centred stacks |\n| Databricks Workflows | Native to the platform | Jobs that mostly run notebooks and Spark on Databricks |\n| Snowflake tasks | SQL-defined | Chains of SQL inside Snowflake |\n\n## Rules that hold on any of them\n\n1. **Keep the orchestrator thin.** It should sequence and retry work, not contain business logic. Put the transformations in SQL, dbt models or notebooks that you can run without it.\n2. **Make every task idempotent.** Running it twice for the same day must give the same result, so a retry is always safe.\n3. **Pass dates in, never read the clock.** A backfill should be a parameter change, not a rewrite.\n4. **Alert on freshness, not just failure.** A job that silently produces nothing is worse than one that fails.\n\n```python\n# The shape every good task has\ndef load_daily_sales(run_date: str) -> None:\n    delete_partition(\"sales\", run_date)   # safe to repeat\n    insert_partition(\"sales\", run_date, extract(run_date))\n```\n\nIf you cannot run a task from your laptop with a date argument, the orchestrator has taken too much responsibility."},
+{"id":"what-is-microsoft-fabric","title":"What Microsoft Fabric is, in plain terms","tag":"Microsoft Fabric","date":"2026-12-07","summary":"One product that covers data integration, engineering, warehousing, real-time analytics and Power BI. Here is what that means day to day.","body":"Microsoft Fabric is a software-as-a-service analytics platform. Instead of buying, wiring and monitoring separate services for ingestion, storage, transformation, warehousing and reporting, you sign in to one product and get all of them, sharing one storage layer and one bill.\n\nIt has been generally available since November 2023, and it brings Power BI together with the data engineering tools that used to live in Azure Synapse and Azure Data Factory.\n\n## The pieces\n\nFabric groups its tools into workloads. You pick what you need; they all read and write the same data.\n\n| Workload | What you use it for |\n| --- | --- |\n| Data Factory | Pipelines and Dataflows Gen2 to move and shape data |\n| Data Engineering | Lakehouses, Spark notebooks and jobs |\n| Data Warehouse | A T-SQL warehouse for structured, relational work |\n| Real-Time Intelligence | Streaming and event data, queried with KQL |\n| Data Science | Notebooks and models on the same lakehouse data |\n| Power BI | Semantic models, reports and dashboards |\n\n## Why it matters\n\nThe usual cost of an analytics project is not the compute. It is the copying: data lands in a lake, gets copied into a warehouse, gets copied again into a BI model, and each copy has its own refresh schedule and its own security rules.\n\nFabric attacks that cost by putting everything on **OneLake**, one logical data lake for the whole organisation. Tables are stored as Delta Lake files, so a Spark notebook, a SQL query and a Power BI report can all point at the same data.\n\n> The question changes from \"how do we move this data?\" to \"who needs access to it?\"\n\n## Where to start\n\n1. Create a workspace and attach a capacity (a trial capacity is fine to begin).\n2. Create a lakehouse and load a small CSV file.\n3. Open the SQL analytics endpoint and query it.\n4. Build a Power BI report on top, without exporting anything.\n\nThe next posts take each of those steps apart."},
+{"id":"onelake-one-copy-of-your-data","title":"OneLake: one copy of your data, many readers","tag":"Microsoft Fabric","date":"2026-12-03","summary":"Shortcuts and mirroring let Fabric use data where it already lives. How they differ and when to reach for each.","body":"OneLake is the storage layer under every Fabric item. Think of it as OneDrive for data: there is one per tenant, it is created automatically, and every workspace stores its items inside it.\n\nUnder the hood it is built on Azure Data Lake Storage Gen2, and tables are saved in the open Delta Parquet format. That choice is what lets different engines share data without conversion.\n\n## Shortcuts\n\nA shortcut is a pointer. You create it inside a lakehouse and it appears as a folder or table, but no data is copied. Shortcuts can point to other places in OneLake or to external storage such as Azure Data Lake Storage Gen2 and Amazon S3.\n\nUse a shortcut when:\n\n- the data is large and already well organised elsewhere\n- another team owns it and should stay the source of truth\n- you want to avoid paying for a second copy\n\n## Mirroring\n\nMirroring is for operational databases. You connect a source such as Azure SQL Database or Snowflake, and Fabric keeps a replicated copy in OneLake in near real time, stored as Delta tables you can query straight away.\n\n| | Shortcut | Mirroring |\n| --- | --- | --- |\n| Copies data | No | Yes, kept in sync |\n| Source | Files and tables in storage | Supported databases |\n| Best for | Lake data owned elsewhere | Live reporting on operational data |\n\n## A habit worth building\n\nBefore you build a pipeline to copy data into Fabric, ask whether a shortcut would do. Every pipeline you do not write is one you never have to monitor."},
+{"id":"lakehouse-or-warehouse","title":"Lakehouse or Warehouse: how to choose","tag":"Microsoft Fabric","date":"2026-11-28","summary":"Both store Delta tables in OneLake. The real difference is who writes to them and with what language.","body":"New Fabric users often stall on this choice. The good news is that it is less final than it looks, because both items keep their tables in OneLake as Delta files, and each can be read from the other.\n\n## The short version\n\n| | Lakehouse | Warehouse |\n| --- | --- | --- |\n| Main language | Spark (Python, Scala, SQL) | T-SQL |\n| Data | Files and tables, any shape | Relational tables |\n| Writing with SQL | Read-only through the SQL analytics endpoint | Full INSERT, UPDATE, DELETE |\n| Typical author | Data engineer | SQL developer or analyst |\n\nEvery lakehouse gets a SQL analytics endpoint automatically, so analysts can query it with T-SQL. They just cannot modify its tables that way.\n\n## Pick a lakehouse when\n\n- you ingest raw or semi-structured files such as JSON, CSV and Parquet\n- your team already writes PySpark or Spark SQL\n- you follow a bronze, silver, gold layering and want notebooks to drive it\n\n## Pick a warehouse when\n\n- your team thinks in T-SQL and stored procedures\n- you need multi-table transactions\n- you are migrating an existing SQL Server or Synapse dedicated pool workload\n\n## You can use both\n\nA common pattern is a lakehouse for the bronze and silver layers, written by Spark, and a warehouse for the gold layer, written by SQL. Cross-database queries let the two talk to each other without copying anything.\n\n```sql\nSELECT c.CustomerName, SUM(s.Amount) AS Total\nFROM SalesLakehouse.dbo.sales AS s\nJOIN GoldWarehouse.dbo.dim_customer AS c\n  ON c.CustomerKey = s.CustomerKey\nGROUP BY c.CustomerName;\n```"},
+{"id":"capacity-and-cost","title":"Understanding Fabric capacity before the bill arrives","tag":"Microsoft Fabric","date":"2026-11-20","summary":"Fabric is billed by capacity, not by item. A short guide to F SKUs, capacity units and how to avoid paying for idle time.","body":"Fabric does not charge per report or per notebook. You buy **capacity**, a pool of compute measured in capacity units (CUs), and every workload in the workspaces attached to it draws from that pool.\n\n## SKUs\n\nPaid capacities are sold as F SKUs. The number is the CU count, so an F64 has twice the compute of an F32. They run from F2 up to F2048.\n\nTwo things are worth knowing early:\n\n- **Pay-as-you-go F SKUs can be paused.** Pause a development capacity overnight and you stop paying for it.\n- **From F64 upwards, people can view Power BI content without their own Pro licence.** Below that, viewers still need one.\n\n## Smoothing and bursting\n\nA job can briefly use more than your SKU's CU count. Fabric smooths that usage over time, so a short spike does not immediately throttle you. Sustained overuse does, and then jobs queue or slow down.\n\n## What to do in week one\n\n1. Install the Fabric Capacity Metrics app and look at it daily for the first month.\n2. Put development and production in separate capacities.\n3. Find the three heaviest items and ask whether they need to run that often.\n\nPrices change, so always confirm current rates on the Azure and Microsoft Fabric pricing pages before you size a purchase."}]}</script>
+
+<script>
+(function(){
+var DATA=JSON.parse(document.getElementById('posts-data').textContent);
+var posts=DATA.posts, filter='';
+var $=function(s,r){return (r||document).querySelector(s)};
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+/* ---- tiny markdown ---- */
+function inline(t){
+  t=esc(t);
+  t=t.replace(/`([^`]+)`/g,'<code>$1</code>');
+  t=t.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+  t=t.replace(/(^|[^*])\*([^*\s][^*]*)\*/g,'$1<em>$2</em>');
+  t=t.replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+  return t;
+}
+function cells(l){return l.replace(/^\s*\|/,'').replace(/\|\s*$/,'').split('|').map(function(c){return c.trim()})}
+function md(src){
+  var L=String(src).replace(/\r/g,'').split('\n'),o='',i=0,m;
+  while(i<L.length){
+    var l=L[i];
+    if(/^```/.test(l)){var c=[];i++;while(i<L.length&&!/^```/.test(L[i]))c.push(L[i++]);i++;o+='<pre><code>'+esc(c.join('\n'))+'</code></pre>';continue}
+    if((m=l.match(/^(#{2,3})\s+(.*)/))){var n=m[1].length;o+='<h'+n+'>'+inline(m[2])+'</h'+n+'>';i++;continue}
+    if(/^>\s?/.test(l)){var q=[];while(i<L.length&&/^>\s?/.test(L[i]))q.push(L[i++].replace(/^>\s?/,''));o+='<blockquote>'+inline(q.join(' '))+'</blockquote>';continue}
+    if(/^[-*]\s+/.test(l)){var a=[];while(i<L.length&&/^[-*]\s+/.test(L[i]))a.push('<li>'+inline(L[i++].replace(/^[-*]\s+/,''))+'</li>');o+='<ul>'+a.join('')+'</ul>';continue}
+    if(/^\d+\.\s+/.test(l)){var b=[];while(i<L.length&&/^\d+\.\s+/.test(L[i]))b.push('<li>'+inline(L[i++].replace(/^\d+\.\s+/,''))+'</li>');o+='<ol>'+b.join('')+'</ol>';continue}
+    if(/^\s*\|/.test(l)&&i+1<L.length&&/^\s*\|[\s:|-]+\|?\s*$/.test(L[i+1])){
+      var h=cells(l);i+=2;var t='<div class="tablewrap"><table><thead><tr>'+h.map(function(x){return '<th>'+inline(x)+'</th>'}).join('')+'</tr></thead><tbody>';
+      while(i<L.length&&/^\s*\|/.test(L[i])){t+='<tr>'+cells(L[i++]).map(function(x){return '<td>'+inline(x)+'</td>'}).join('')+'</tr>'}
+      o+=t+'</tbody></table></div>';continue}
+    if(!l.trim()){i++;continue}
+    var p=[L[i++]];
+    while(i<L.length&&L[i].trim()&&!/^(```|#{2,3}\s|>|[-*]\s|\d+\.\s|\s*\|)/.test(L[i]))p.push(L[i++]);
+    o+='<p>'+inline(p.join(' '))+'</p>';
+  }
+  return o;
+}
+
+/* ---- helpers ---- */
+function fmt(d){try{return new Date(d+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}catch(e){return d}}
+function mins(b){return Math.max(1,Math.round(String(b).split(/\s+/).length/200))}
+function sorted(){return posts.slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0})}
+
+/* ---- views ---- */
+function home(){
+  var tags={};posts.forEach(function(p){tags[p.tag]=1});
+  var h='<section class="hero"><div class="weave" aria-hidden="true"><i class="warp"></i><i class="weft"></i></div><div class="hero-in"><h1>Notes on data engineering</h1><p>Practical write-ups on Microsoft Fabric, Databricks, Snowflake, BigQuery and the tools around them: pipelines, table formats, orchestration and cost.</p><div class="tags" role="group" aria-label="Filter by topic">'+['All'].concat(Object.keys(tags)).map(function(t){var on=(t==='All'?!filter:filter===t);return '<button type="button" class="chip" data-filter="'+(t==='All'?'':esc(t))+'" aria-pressed="'+on+'">'+esc(t)+'</button>'}).join('')+'</div></div></section>';
+  h+='<div class="wrap"><section class="feed" aria-label="Posts"><div class="feed-head"><h2>'+(filter?esc(filter):'Latest posts')+'</h2></div>';
+  if(!posts.length)h+='<div class="empty">No posts yet.</div>';
+  sorted().filter(function(p){return !filter||p.tag===filter}).forEach(function(p){
+    h+='<a class="row" href="#post-'+esc(p.id)+'"><div class="when">'+esc(fmt(p.date))+'</div><div><h3>'+esc(p.title)+'</h3><p>'+esc(p.summary||'')+'</p><div class="meta"><span class="tag">'+esc(p.tag||'General')+'</span><span>'+mins(p.body)+' min read</span></div></div></a>';
+  });
+  $('#app').innerHTML=h+'</section></div>';
+}
+function article(p){
+  var h='<article class="article"><a class="back" href="#posts">&larr; All posts</a><h1>'+esc(p.title)+'</h1><p class="lede">'+esc(p.summary||'')+'</p><div class="meta"><span class="tag">'+esc(p.tag||'General')+'</span><span>'+esc(fmt(p.date))+'</span><span>'+mins(p.body)+' min read</span></div>';
+  $('#app').innerHTML=h+'<div class="prose">'+md(p.body)+'</div></article>';
+}
+function about(){
+  $('#app').innerHTML='<section class="about"><h1>About</h1><div class="prose" style="margin-top:0;padding-top:0;border:0"><p>Data Engineering Notes is the blog from <strong>Maktra Tech</strong>. It collects short, practical write-ups on data engineering platforms, including Microsoft Fabric, Databricks, Snowflake and BigQuery, and on the tools that connect them: how the pieces fit, how to choose between them, and how to keep the bill under control.</p><p>Posts are written to be read in a few minutes and to leave you with something you can try the same day.</p></div></section>';
+}
+function render(){
+  var h=location.hash.slice(1),p;
+  if(h.indexOf('post-')===0){p=posts.filter(function(x){return 'post-'+x.id===h})[0];if(p){article(p);return}}
+  if(h==='about'){about();return}
+  home();
+}
+window.addEventListener('hashchange',function(){render();window.scrollTo(0,0)});
+document.addEventListener('click',function(e){var f=e.target.closest&&e.target.closest('[data-filter]');if(f){filter=f.getAttribute('data-filter');render()}});
+render();
+})();
+</script>
+</body>
+</html>
