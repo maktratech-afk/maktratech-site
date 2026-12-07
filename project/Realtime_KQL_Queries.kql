@@ -1,0 +1,279 @@
+// =====================================================================
+// RETAIL BANKING DATA PLATFORM ON MICROSOFT FABRIC
+// REAL-TIME: KQL queries for the card authorisation stream
+//
+// WHERE TO RUN THESE
+//   Workspace ..... ws-bank-dev
+//   Folder ........ 05_realtime
+//   Item .......... eh_bank_realtime  (the Eventhouse)
+//   Editor ........ select the KQL database, then New KQL queryset
+//   Table ......... card_auth_raw
+//
+// KQL IS NOT SQL
+//   There is no SELECT and no FROM. You start with the table name,
+//   then pipe it through steps, one per line. It reads top to bottom
+//   like a sentence, and it is built for questions about time.
+//
+//     SQL   SELECT channel, COUNT(*) FROM card_auth_raw GROUP BY channel
+//     KQL   card_auth_raw | summarize count() by channel
+//
+// ONE THING TO KNOW BEFORE YOU START
+//   event_ts arrived as a STRING, because the JSON was ingested without
+//   a schema. So every time filter needs todatetime() around it.
+//
+//   Fix it properly at ingestion: use Associate event schema on the
+//   Eventstream with sample_event.json, or set the table's ingestion
+//   mapping so event_ts is typed as datetime. Then the casting goes away.
+//
+//   This is the same lesson as the whole course. The ingestion layer
+//   decides what every layer above it can do.
+// =====================================================================
+
+
+// ---------------------------------------------------------------------
+// SECTION 1: IS ANYTHING ARRIVING?
+// ---------------------------------------------------------------------
+
+// 1.1  How many events have landed. Run it twice a few seconds apart
+//      while the simulator is running, and watch the number climb.
+card_auth_raw
+| count
+
+// 1.2  What an event looks like
+card_auth_raw
+| take 10
+
+// 1.3  The column types. Note that event_ts is a string, which is why
+//      todatetime() appears everywhere below.
+card_auth_raw
+| getschema
+
+// 1.4  The newest event, so you can see how far behind you are
+card_auth_raw
+| summarize latest = max(todatetime(event_ts))
+| extend seconds_behind = datetime_diff('second', now(), latest)
+
+
+// ---------------------------------------------------------------------
+// SECTION 2: WHAT IS HAPPENING RIGHT NOW
+//
+// ago(1m) means one minute ago. In SQL that is date arithmetic in a
+// WHERE clause. In KQL it is a word, because this language assumes
+// every question is about a window of time.
+// ---------------------------------------------------------------------
+
+// 2.1  The last minute, split by outcome
+card_auth_raw
+| where todatetime(event_ts) > ago(1m)
+| summarize auths = count(), total_amount = sum(amount) by response_desc
+| order by auths desc
+
+// 2.2  Approval rate over the last five minutes
+card_auth_raw
+| where todatetime(event_ts) > ago(5m)
+| summarize total = count(), approved = countif(response_code == "00")
+| extend approval_rate = round(100.0 * approved / total, 1)
+
+// 2.3  Decline rate by channel. A spike on one channel usually means a
+//      technical problem rather than fraud.
+card_auth_raw
+| where todatetime(event_ts) > ago(5m)
+| summarize total = count(), declined = countif(response_code != "00") by channel
+| extend decline_rate = round(100.0 * declined / total, 1)
+| order by decline_rate desc
+
+// 2.4  Where the money is going
+card_auth_raw
+| where todatetime(event_ts) > ago(10m)
+| summarize auths = count(), total_amount = sum(amount) by merchant_country
+| order by total_amount desc
+
+// 2.5  How customers are paying
+card_auth_raw
+| where todatetime(event_ts) > ago(10m)
+| summarize auths = count() by channel, entry_mode
+| order by auths desc
+
+
+// ---------------------------------------------------------------------
+// SECTION 3: TRENDS OVER TIME
+//
+// bin() groups timestamps into buckets. render draws the chart. One
+// line gives you a visual, which is why real-time dashboards are built
+// from KQL rather than SQL.
+// ---------------------------------------------------------------------
+
+// 3.1  Authorisations per 30 seconds
+card_auth_raw
+| where todatetime(event_ts) > ago(15m)
+| summarize auths = count() by bin(todatetime(event_ts), 30s)
+| render timechart
+
+// 3.2  Approved against declined, over time
+card_auth_raw
+| where todatetime(event_ts) > ago(15m)
+| summarize approved = countif(response_code == "00"),
+            declined = countif(response_code != "00")
+    by bin(todatetime(event_ts), 30s)
+| render timechart
+
+// 3.3  Value flowing through, per minute
+card_auth_raw
+| where todatetime(event_ts) > ago(30m)
+| summarize total_amount = sum(amount) by bin(todatetime(event_ts), 1m)
+| render columnchart
+
+
+// ---------------------------------------------------------------------
+// SECTION 4: THE FRAUD RULES
+//
+// The simulator injects a suspicious pattern about 2% of the time, so
+// these should return rows after a few minutes of running.
+// ---------------------------------------------------------------------
+
+// 4.1  THE CLASSIC. One card, three or more countries, within ten
+//      minutes. A card cannot be in Mumbai and London at once, so this
+//      is either fraud or a cloned card. This is the query Activator
+//      watches.
+card_auth_raw
+| where todatetime(event_ts) > ago(10m)
+| summarize countries = dcount(merchant_country),
+            country_list = make_set(merchant_country),
+            auths = count(),
+            total_amount = sum(amount)
+    by card_id
+| where countries >= 3
+| order by countries desc
+
+// 4.2  Large payments. A real bank would compare against the customer's
+//      own history rather than a flat threshold, but the mechanism is
+//      the same.
+card_auth_raw
+| where todatetime(event_ts) > ago(10m) and amount > 200000
+| project event_ts, card_id, amount, merchant_country, channel, response_desc
+| order by event_ts desc
+
+// 4.3  Rapid fire. Several attempts on one card in a very short window,
+//      which is what card testing looks like: a stolen number being
+//      tried repeatedly to see whether it still works.
+card_auth_raw
+| where todatetime(event_ts) > ago(10m)
+| summarize attempts = count(),
+            declined = countif(response_code != "00"),
+            first_seen = min(todatetime(event_ts)),
+            last_seen  = max(todatetime(event_ts))
+    by card_id, bin(todatetime(event_ts), 1m)
+| where attempts >= 5
+| extend seconds_apart = datetime_diff('second', last_seen, first_seen)
+| order by attempts desc
+
+// 4.4  Repeated declines on one card, which often comes before a
+//      successful fraudulent attempt
+card_auth_raw
+| where todatetime(event_ts) > ago(15m) and response_code != "00"
+| summarize declines = count(), reasons = make_set(response_desc) by card_id
+| where declines >= 4
+| order by declines desc
+
+// 4.5  A single card's full story, for an investigator. Put a real
+//      card_id from one of the queries above into the filter.
+card_auth_raw
+| where card_id == 10457
+| where todatetime(event_ts) > ago(30m)
+| project event_ts, amount, merchant_id, merchant_country, channel,
+          entry_mode, response_desc
+| order by event_ts asc
+
+
+// ---------------------------------------------------------------------
+// SECTION 5: QUERIES FOR THE DASHBOARD TILES
+// Each one is a tile in rtd_card_monitoring. Paste the query, pick the
+// visual named in the comment, and apply.
+// ---------------------------------------------------------------------
+
+// TILE 1, visual: Stat.  Authorisations in the last minute
+card_auth_raw
+| where todatetime(event_ts) > ago(1m)
+| count
+
+// TILE 2, visual: Pie chart.  Approved against declined
+card_auth_raw
+| where todatetime(event_ts) > ago(5m)
+| summarize auths = count() by response_desc
+
+// TILE 3, visual: Time chart.  Volume over the last fifteen minutes
+card_auth_raw
+| where todatetime(event_ts) > ago(15m)
+| summarize auths = count() by bin(todatetime(event_ts), 30s)
+
+// TILE 4, visual: Column chart.  Decline rate by channel
+card_auth_raw
+| where todatetime(event_ts) > ago(5m)
+| summarize total = count(), declined = countif(response_code != "00") by channel
+| extend decline_rate = round(100.0 * declined / total, 1)
+| project channel, decline_rate
+
+// TILE 5, visual: Table.  SUSPECTED FRAUD. This is the tile to point at.
+card_auth_raw
+| where todatetime(event_ts) > ago(10m)
+| summarize countries = dcount(merchant_country),
+            country_list = make_set(merchant_country),
+            auths = count(), total_amount = sum(amount)
+    by card_id
+| where countries >= 3
+| order by countries desc
+
+// TILE 6, visual: Table.  Large payments
+card_auth_raw
+| where todatetime(event_ts) > ago(10m) and amount > 200000
+| project event_ts, card_id, amount, merchant_country, channel, response_desc
+| order by event_ts desc
+| take 20
+
+
+// ---------------------------------------------------------------------
+// SECTION 6: THE SUMMARY THAT GOES TO GOLD
+//
+// The Eventhouse answers "what is happening now". A monthly report on
+// card decline rates does not belong there, so we summarise the stream
+// and push it to Gold, where it sits beside the other facts.
+//
+// This is the dashed line on the architecture diagram.
+// ---------------------------------------------------------------------
+
+// 6.1  Hourly summary, which becomes fct_card_auth_hourly in wh_gold
+card_auth_raw
+| extend ts = todatetime(event_ts)
+| summarize auths = count(),
+            approved = countif(response_code == "00"),
+            declined = countif(response_code != "00"),
+            total_amount = sum(amount),
+            foreign_auths = countif(merchant_country != "IN")
+    by auth_date = format_datetime(ts, 'yyyy-MM-dd'),
+       auth_hour = hourofday(ts),
+       channel, entry_mode
+| order by auth_date asc, auth_hour asc
+
+// 6.2  Daily summary by country, a smaller alternative
+card_auth_raw
+| extend ts = todatetime(event_ts)
+| summarize auths = count(), total_amount = sum(amount)
+    by auth_date = format_datetime(ts, 'yyyy-MM-dd'), merchant_country
+| order by auth_date asc, auths desc
+
+
+// =====================================================================
+// WHAT TO SAY AT THE END
+//
+//   "An authorisation is not a transaction. The authorisation is the
+//    moment the card is presented and the bank says yes or no. Only
+//    later does it settle and become a transaction in the core banking
+//    system, which is where the batch path picks it up.
+//
+//    So the same card activity appears twice in our platform, at two
+//    different moments. The stream answers 'should we allow this?' and
+//    the batch tables answer 'this is what we allowed.'
+//
+//    The fraud desk watches the dashboard. The finance team reads Power
+//    BI. Both are right, because both come from the same platform."
+// =====================================================================
