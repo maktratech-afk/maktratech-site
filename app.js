@@ -89,6 +89,7 @@ return css+'<section class="art ab ab2"><p class="crumb"><a href="#/">Home</a> /
 +'<b>How I work</b>'+chips(['Requirements gathering','Stakeholder management','CI/CD-aligned releases','Documentation and handover','Mentoring'])+'</div>'
 +'<h2>Education</h2><p>Master of Technology in Software Engineering.</p>'
 +'<h2>How I teach</h2><p class="sub">What you can expect from every lesson on this site.</p><div class="grid">'+teach+'</div>'
++'<h2>Get in touch</h2><p>Have a question, a correction or an idea for a new lesson? Want to work together? Reach out or contact me by email at <a href="mailto:mak.msbi3@gmail.com">mak.msbi3@gmail.com</a>. I read every message.</p><div class="go"><a class="p" href="mailto:mak.msbi3@gmail.com">Email me</a></div>'
 +'<h2>Start learning</h2><p>Pick a path. Every lesson lists what you need first, so you never get stuck.</p><div class="go"><a class="p" href="#/fabric">Microsoft Fabric path</a><a href="#/powerbi">Power BI path</a><a href="#/interview">Interview practice and projects</a></div></section>'}
 function route(keep){var h=location.hash.replace(/^#\/?/,''),t='Maktra Tech | Learn Microsoft Fabric and Power BI (maktratech.com)',html,id=null,y=window.pageYOffset;
 if(/^post[-\/]/.test(h)){id=h.replace(/^post[-\/]/,'');html=lesson(id);if(MD[id])t=(MD[id].meta.title||(find(id)||{}).title||id)+' | Maktra Tech'}
