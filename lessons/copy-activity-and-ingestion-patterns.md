@@ -5,6 +5,8 @@ date: 2026-12-07
 summary: Move data from a database or file into a lakehouse with a pipeline, one click at a time.
 ---
 
+![A data pipeline moving data](img/h-pipeline.png)
+
 ## Before you start
 
 - A workspace and a lakehouse (see earlier lessons).

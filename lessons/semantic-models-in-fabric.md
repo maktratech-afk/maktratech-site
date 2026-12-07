@@ -5,6 +5,8 @@ date: 2026-12-07
 summary: What a semantic model is, why reports need one, and how to create one from your tables.
 ---
 
+![Semantic model between data and reports](img/h-semantic-model.png)
+
 ## Before you start
 
 - Gold tables in a warehouse or lakehouse.

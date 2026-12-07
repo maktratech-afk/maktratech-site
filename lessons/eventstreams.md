@@ -5,6 +5,8 @@ date: 2026-12-07
 summary: Catch live events in Fabric and send them to a lakehouse, Eventhouse or alert.
 ---
 
+![A live stream of events](img/h-eventstream.png)
+
 ## Before you start
 
 - A workspace on a Fabric capacity.

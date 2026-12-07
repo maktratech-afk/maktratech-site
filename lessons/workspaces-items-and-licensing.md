@@ -5,6 +5,8 @@ date: 2026-12-07
 summary: Create a workspace, add items, and understand roles and licences in simple words.
 ---
 
+![A workspace as a project folder](img/h-workspace.png)
+
 ## Before you start
 
 - A Fabric trial or capacity (see "Capacity, SKUs and cost").

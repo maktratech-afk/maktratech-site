@@ -5,6 +5,8 @@ date: 2026-12-07
 summary: Bronze, Silver and Gold in simple words, and how to set them up in Fabric.
 ---
 
+![Bronze, Silver, Gold layers](img/h-medallion.png)
+
 ## Before you start
 
 - You know what a lakehouse and a Delta table are.

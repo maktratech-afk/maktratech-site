@@ -5,6 +5,8 @@ date: 2026-12-07
 summary: What a Delta table is and how to make, read and change one.
 ---
 
+![Delta table with a diary](img/h-delta-log.png)
+
 ## Before you start
 
 - You made a lakehouse (see "Workspaces, items and licensing").

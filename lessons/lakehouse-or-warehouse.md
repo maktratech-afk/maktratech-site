@@ -5,6 +5,8 @@ date: 2026-12-07
 summary: The difference in plain words, and a simple way to choose.
 ---
 
+![Lakehouse vs warehouse](img/h-lakehouse-warehouse.png)
+
 ## Before you start
 
 - You read "OneLake: one copy of your data".

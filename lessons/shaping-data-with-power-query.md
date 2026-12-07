@@ -5,6 +5,8 @@ date: 2026-12-07
 summary: Clean data before it enters your model, using clicks you can see and undo.
 ---
 
+![Power Query cleaning room](img/h-power-query.png)
+
 ## Before you start
 
 - Power BI Desktop installed.

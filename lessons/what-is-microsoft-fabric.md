@@ -5,6 +5,8 @@ date: 2026-12-07
 summary: Fabric explained in simple words: one place for data work, with one storage called OneLake.
 ---
 
+![Several separate data tools merging into one connected platform](img/h-what-is-fabric.png)
+
 ## Before you start
 
 - Nothing. This is the first lesson.

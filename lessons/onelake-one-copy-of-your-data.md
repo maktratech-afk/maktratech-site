@@ -5,6 +5,8 @@ date: 2026-12-07
 summary: OneLake is the single storage place behind Fabric. Learn what it is and what a shortcut does.
 ---
 
+![OneLake as one shared lake](img/h-onelake.png)
+
 ## Before you start
 
 - You read "What Microsoft Fabric is".

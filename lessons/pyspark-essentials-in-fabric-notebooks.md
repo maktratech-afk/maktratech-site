@@ -5,6 +5,8 @@ date: 2026-12-07
 summary: Read, filter, join and write data with a notebook. No Python knowledge needed.
 ---
 
+![Spark spreading work](img/h-spark.png)
+
 ## Before you start
 
 - A lakehouse with at least one table (see "Delta tables in a lakehouse").

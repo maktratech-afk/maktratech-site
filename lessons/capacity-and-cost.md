@@ -5,6 +5,8 @@ date: 2026-12-07
 summary: What a Fabric capacity is, how the trial works, and how to avoid a surprise bill.
 ---
 
+![Capacity as shared power](img/h-capacity.png)
+
 ## Before you start
 
 - You read "What Microsoft Fabric is".
