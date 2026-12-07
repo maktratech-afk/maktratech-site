@@ -22,11 +22,11 @@ if(/^\|/.test(l)&&i+1<L.length&&/^\s*\|?[\s:|-]+\|?\s*$/.test(L[i+1])&&L[i+1].in
 out.push('<div class="tw"><table><thead><tr>'+hd.map(function(c){return '<th>'+inl(c)+'</th>'}).join('')+'</tr></thead><tbody>'+rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+inl(c)+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>');continue}
 if(/^>\s?/.test(l)){fp();fl();var qb=[];while(i<L.length&&/^>\s?/.test(L[i])){qb.push(L[i].replace(/^>\s?/,''));i++}var ty='Note';m=qb[0].match(/^(Note|Tip|Warning|Important|Interview):\s*/i);if(m){ty=m[1].charAt(0).toUpperCase()+m[1].slice(1).toLowerCase();qb[0]=qb[0].slice(m[0].length)}
 out.push('<div class="callout c-'+ty.toLowerCase()+'"><b>'+ty+'</b>'+md(qb.join('\n')).html+'</div>');continue}
-m=l.match(/^!\[([^\]]*)\]\(([^)\s]+)\)\s*$/);if(m){fp();fl();out.push('<figure><img src="'+esc(m[2])+'" alt="'+esc(m[1])+'" loading="lazy"><figcaption>'+inl(m[1])+'</figcaption></figure>');i++;continue}
+m=l.match(/^!\[([^\]]*)\]\(([^)\s]+)\)\s*$/);if(m){fp();fl();out.push('<figure><img src="'+esc(m[2])+'" alt="'+esc(m[1])+'" loading="lazy" onerror="this.parentNode.style.display=\'none\'"><figcaption>'+inl(m[1])+'</figcaption></figure>');i++;continue}
 if(/^###\s/.test(l)){fp();fl();var t3=l.slice(4);out.push('<h3 id="'+slug(t3)+'">'+inl(t3)+'</h3>');i++;continue}
 if(/^##\s/.test(l)){fp();fl();var t2=l.slice(3);toc.push({id:slug(t2),t:t2});out.push('<h2 id="'+slug(t2)+'">'+inl(t2)+'</h2>');i++;continue}
 if(/^[-*]\s/.test(l)){fp();if(ul!=='ul'){fl();out.push('<ul>');ul='ul'}out.push('<li>'+inl(l.slice(2))+'</li>');i++;continue}
-if(/^\d+\.\s/.test(l)){fp();if(ul!=='ol'){fl();out.push('<ol>');ul='ol'}out.push('<li>'+inl(l.replace(/^\d+\.\s/,''))+'</li>');i++;continue}
+if(/^\d+\.\s/.test(l)){fp();if(ul!=='ol'){fl();out.push('<ol start="'+parseInt(l,10)+'">');ul='ol'}out.push('<li>'+inl(l.replace(/^\d+\.\s/,''))+'</li>');i++;continue}
 if(!l.trim()){fp();fl();i++;continue}
 fl();p.push(l);i++}
 fp();fl();return{html:out.join(''),toc:toc}}
